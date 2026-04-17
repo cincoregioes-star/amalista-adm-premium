@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0b1d3a">
+    <title>SIMULADO MAX - Câmara de Beberibe</title>
+    <style>
+        :root { 
+            --max-dark: #0b1d3a; 
+            --max-panel: #15325c; 
+            --max-accent: #d4af37; 
+            --max-text: #ffffff; 
+            --max-gray: #b0c4de; 
+            --max-correct: #00e676; 
+            --max-wrong: #ff1744; 
+        }
+        
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+        
+        html, body { 
+            background: var(--max-dark); 
+            color: var(--max-text); 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        .app-container { 
+            width: 100%; 
+            max-width: 800px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            padding-bottom: 20px;
+        }
+
+        header { 
+            width: 100%; 
+            text-align: center; 
+            padding: 25px 15px 15px 15px; 
+            border-bottom: 4px solid var(--max-accent); 
+            background: #051024; 
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.15); 
+            z-index: 10;
+        }
+        
+        .logo-text { 
+            font-size: 2.2rem; 
+            font-weight: 900; 
+            color: #ffffff; 
+            margin-bottom: 8px; 
+            letter-spacing: 2px; 
+            text-transform: uppercase; 
+            font-style: italic;
+        }
+        
+        .logo-text span { 
+            color: var(--max-accent); 
+        }
+        
+        header p.sub-title { 
+            font-size: 0.9rem; 
+            color: var(--max-accent); 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            font-weight: bold; 
+            margin-bottom: 12px;
+        }
+        
+        .badge-premium { 
+            background: #15325c; 
+            padding: 6px 12px; 
+            border-radius: 20px; 
+            display: inline-block; 
+            border: 1px solid var(--max-accent); 
+        }
+        
+        .badge-premium span { 
+            color: var(--max-text); 
+            font-size: 0.8rem; 
+            font-weight: bold; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+        }
+        
+        .screen { 
+            display: none; 
+            width: 100%; 
+            padding: 20px 15px; 
+            flex-direction: column; 
+            align-items: center; 
+        }
+        
+        .screen.active { 
+            display: flex; 
+            animation: fadeIn 0.4s; 
+        }
+
+        @keyframes fadeIn { 
+            from { 
+                opacity: 0; 
+                transform: translateY(10px); 
+            } 
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            } 
+        }
+
+        #screen-start { 
+            margin-top: 10px; 
+        }
+        
+        #screen-start h3 { 
+            margin-bottom: 15px; 
+            color: var(--max-text); 
+            font-size: 1.05rem; 
+            text-align: center; 
+            font-weight: 500;
+        }
+
+        .menu-grid { 
+            display: grid; 
+            grid-template-columns: 1fr; 
+            gap: 10px; 
+            width: 100%;
+        }
+
+        .btn { 
+            width: 100%; 
+            padding: 15px; 
+            border: 2px solid #2a4b7c; 
+            background: var(--max-panel); 
+            color: var(--max-text); 
+            border-radius: 8px; 
+            font-size: 0.95rem; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            text-transform: uppercase; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+        }
+        
+        .btn:hover:not(:disabled) { 
+            border-color: var(--max-accent); 
+            color: var(--max-accent); 
+            background: #1c3f73;
+        }
+        
+        .btn:disabled { 
+            opacity: 0.8; 
+            cursor: not-allowed; 
+        }
+        
+        .btn.correct { 
+            background: var(--max-correct) !important; 
+            color: #000 !important; 
+            font-weight: bold; 
+            border-color: var(--max-correct) !important; 
+            box-shadow: 0 0 15px rgba(0, 230, 118, 0.5) !important;
+        }
+        
+        .btn.wrong { 
+            background: var(--max-wrong) !important; 
+            color: #fff !important; 
+            border-color: var(--max-wrong) !important; 
+            box-shadow: 0 0 15px rgba(255, 23, 68, 0.5) !important;
+        }
+
+        #question-text { 
+            font-size: 1.1rem; 
+            text-align: justify; 
+            margin-bottom: 20px; 
+            padding: 15px; 
+            background: var(--max-panel); 
+            border-radius: 8px; 
+            width: 100%; 
+            line-height: 1.4; 
+            border-left: 4px solid var(--max-accent); 
+            color: var(--max-text); 
+            font-weight: 600;
+        }
+        
+        .status-bar { 
+            width: 100%; 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 15px; 
+            font-size: 0.9rem; 
+            color: var(--max-gray); 
+            font-weight: bold; 
+            text-transform: uppercase; 
+            border-bottom: 2px solid #2a4b7c; 
+            padding-bottom: 8px;
+        }
+        
+        #comment-box { 
+            display: none; 
+            width: 100%; 
+            padding: 15px; 
+            margin-top: 15px; 
+            background: #051024; 
+            border-left: 5px solid var(--max-accent); 
+            border-radius: 4px; 
+            text-align: justify; 
+            animation: fadeIn 0.4s; 
+        }
+        
+        #comment-box h4 { 
+            color: var(--max-accent); 
+            margin-bottom: 8px; 
+            font-size: 0.9rem; 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+        }
+        
+        #comment-box p { 
+            font-size: 0.9rem; 
+            color: #e6e6e6; 
+            line-height: 1.4;
+        }
+
+        .btn-acao { 
+            background: var(--max-accent); 
+            color: #000; 
+            border: none; 
+            padding: 14px; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            margin-top: 20px; 
+            width: 100%; 
+            cursor: pointer; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            transition: 0.3s; 
+            display: none; 
+            font-size: 1rem;
+        }
+        
+        .btn-acao:hover { 
+            background: #f2c94c; 
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); 
+        }
+        
+        .btn-voltar { 
+            background: transparent; 
+            border: 2px solid #b0c4de; 
+            color: var(--max-gray); 
+            margin-top: 15px; 
+            padding: 12px; 
+            border-radius: 8px; 
+            width: 100%; 
+            cursor: pointer; 
+            text-transform: uppercase; 
+            font-weight: bold; 
+            transition: 0.3s;
+        }
+        
+        .btn-voltar:hover { 
+            background: #2a4b7c; 
+            color: #fff; 
+            border-color: #fff; 
+        }
+
+        .option-btn { 
+            justify-content: flex-start; 
+            text-align: left; 
+            line-height: 1.3; 
+            padding: 12px 15px; 
+            font-size: 0.9rem; 
+            text-transform: none; 
+            font-weight: 500;
+        }
+
+        @media (max-width: 600px) {
+            header { 
+                padding: 15px 5px 10px 5px; 
+            } 
+            
+            .logo-text { 
+                font-size: 1.7rem; 
+                margin-bottom: 5px;
+            }
+            
+            header p.sub-title { 
+                font-size: 0.8rem; 
+                margin-bottom: 8px;
+            }
+            
+            .badge-premium { 
+                padding: 4px 10px; 
+            }
+            
+            .badge-premium span { 
+                font-size: 0.75rem; 
+            }
+            
+            .screen { 
+                padding: 10px; 
+            } 
+            
+            #screen-start h3 { 
+                font-size: 0.95rem; 
+                margin-bottom: 10px; 
+                margin-top: 5px;
+            }
+            
+            .menu-grid { 
+                gap: 8px; 
+            } 
+            
+            .btn { 
+                padding: 12px 10px; 
+                font-size: 0.85rem; 
+            } 
+            
+            .option-btn { 
+                padding: 10px 12px; 
+                font-size: 0.85rem; 
+            } 
+            
+            #question-text { 
+                padding: 12px; 
+                font-size: 0.95rem; 
+                margin-bottom: 12px;
+            } 
+            
+            .status-bar { 
+                margin-bottom: 10px; 
+                font-size: 0.85rem; 
+            }
+            
+            .btn-acao { 
+                padding: 12px; 
+                font-size: 0.95rem; 
+                margin-top: 15px;
+            }
+            
+            .btn-voltar { 
+                padding: 10px; 
+                margin-top: 10px; 
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="conteudo">
+    <header>
+        <div class="logo-text">SIMULADO <span>MAX</span></div>
+        <p class="sub-title">Analista Adm - Câmara de Beberibe</p>
+        <div class="badge-premium">
+            <span>🏛️ 6 Módulos | 240 Questões</span>
+        </div>
+    </header>
+
+    <div id="screen-start" class="screen active">
+        <h3>Selecione a Disciplina:</h3>
+        <div class="menu-grid">
+            <button class="btn" onclick="iniciarQuiz('Módulo 1: Português')"><span>1. Língua Portuguesa</span><span>▶</span></button>
+            <button class="btn" onclick="iniciarQuiz('Módulo 2: Direito')"><span>2. Dir. Constitucional e Administrativo</span><span>▶</span></button>
+            <button class="btn" onclick="iniciarQuiz('Módulo 3: Adm Pública')"><span>3. Administração Pública e Gestão</span><span>▶</span></button>
+            <button class="btn" onclick="iniciarQuiz('Módulo 4: AFO')"><span>4. Admin. Financeira e Orçamentária</span><span>▶</span></button>
+            <button class="btn" onclick="iniciarQuiz('Módulo 5: Legislação')"><span>5. Legislação Municipal de Beberibe</span><span>▶</span></button>
+            <button class="btn" onclick="iniciarQuiz('Módulo 6: Lógica e Info')"><span>6. Raciocínio Lógico e Informática</span><span>▶</span></button>
+        </div>
+    </div>
+
+    <div id="screen-quiz" class="screen">
+        <div class="status-bar">
+            <span id="materia-titulo">Módulo</span>
+            <span id="contador-questao">1/40</span>
+        </div>
+        <div id="question-text">Carregando pergunta...</div>
+        <div id="options-container" style="width: 100%; display: flex; flex-direction: column; gap: 10px;"></div>
+
+        <div id="comment-box">
+            <h4>Comentário do Professor:</h4>
+            <p id="comment-text"></p>
+        </div>
+
+        <button id="btn-next" class="btn-acao" onclick="proximaQuestao()">Próxima Questão ➔</button>
+        <button class="btn-voltar" onclick="voltarInicio()">🔙 Encerrar Simulado</button>
+    </div>
+
+    <div id="screen-result" class="screen">
+        <h2 style="font-size: 1.8rem; color: var(--max-text); text-align: center; margin-bottom: 10px;">MÓDULO CONCLUÍDO</h2>
+        <div id="score-display" style="font-size: 4.5rem; font-weight: bold; color: var(--max-accent); margin-bottom: 5px; text-align: center;">0</div>
+        <p style="color: var(--max-gray); margin-bottom: 25px; text-align: center; font-weight: bold; text-transform: uppercase;">Acertos no Módulo</p>
+        <button class="btn-acao" style="display: block;" onclick="voltarInicio()">🔙 Voltar ao Menu</button>
+    </div>
+</div>
+
+<audio id="audio-bg" loop src="https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0a13f69d2.mp3?filename=tension-103701.mp3"></audio>
+<audio id="audio-correct" src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_0625c1539c.mp3?filename=success-1-6297.mp3"></audio>
+<audio id="audio-wrong" src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_c6ccf3232f.mp3?filename=error-126627.mp3"></audio>
+
+<script>
+    const bancoLocal = {
+        "Módulo 1: Português": [
+
+{ "q": "Assinale a alternativa em que o uso da crase está correto:", "o": ["Vou a escola todos os dias.", "Entreguei o documento a diretora.", "Fui à reunião ontem.", "Cheguei a tarde cedo.", "Retornei a secretaria pela manhã."], "c": 2, "comentario": "Há crase em 'à reunião' porque ocorre a fusão da preposição 'a' com o artigo feminino 'a'." },
+
+{ "q": "O verbo concorda corretamente em:", "o": ["Fazem dois anos que trabalho aqui.", "Houveram problemas na sessão.", "Existem documentos arquivados.", "Deve haverem soluções.", "Haviam poucos interessados."], "c": 2, "comentario": "O verbo 'existir' concorda normalmente com o sujeito plural: 'documentos'." },
+
+{ "q": "Assinale a alternativa com erro de ortografia:", "o": ["Exceção", "Privilégio", "Análise", "Benefício", "Paralização"], "c": 4, "comentario": "O correto é 'paralisação', com s." },
+
+{ "q": "O sujeito da frase 'Choveu ontem' é:", "o": ["Simples", "Oculto", "Inexistente", "Composto", "Indeterminado"], "c": 2, "comentario": "Verbos que indicam fenômenos da natureza, em sentido próprio, formam oração sem sujeito." },
+
+{ "q": "Assinale a alternativa correta quanto à regência:", "o": ["Assisti o filme.", "Assisti ao filme.", "Assisti no filme.", "Assisti sobre o filme.", "Assisti para o filme."], "c": 1, "comentario": "O verbo assistir, no sentido de ver, exige a preposição 'a'." },
+
+{ "q": "Há erro de concordância em:", "o": ["Os alunos chegaram cedo.", "As provas estavam difíceis.", "Haviam muitos candidatos.", "Os documentos foram entregues.", "Os servidores retornaram."], "c": 2, "comentario": "O verbo 'haver', com sentido de existir, é impessoal e deve permanecer no singular: 'Havia muitos candidatos'." },
+
+{ "q": "A palavra 'câmara' é acentuada por ser:", "o": ["Oxítona", "Paroxítona", "Proparoxítona", "Monossílabo tônico", "Hiato"], "c": 2, "comentario": "Toda proparoxítona é acentuada, sem exceção." },
+
+{ "q": "Assinale a frase com pontuação correta:", "o": ["O analista, fez o relatório.", "O analista fez o relatório.", "O analista fez, o relatório.", "O analista, fez, o relatório.", "O, analista fez o relatório."], "c": 1, "comentario": "Não se separa sujeito do verbo por vírgula." },
+
+{ "q": "O plural de cidadão é:", "o": ["Cidadões", "Cidadãos", "Cidadães", "Cidadonis", "Cidadãeses"], "c": 1, "comentario": "A forma correta no plural é 'cidadãos'." },
+
+{ "q": "Assinale a alternativa em que o uso de 'porquê' está correto:", "o": ["Não sei o porque disso.", "Explique o porquê disso.", "Porquê você fez isso?", "Ele saiu por que estava cansado.", "O motivo porquê faltou é desconhecido."], "c": 1, "comentario": "'Porquê' é substantivo e geralmente vem acompanhado de artigo, como em 'o porquê'." },
+
+{ "q": "A conjunção 'embora' indica:", "o": ["Causa", "Condição", "Concessão", "Conclusão", "Finalidade"], "c": 2, "comentario": "A conjunção 'embora' introduz oração subordinada adverbial concessiva." },
+
+{ "q": "Há voz passiva em:", "o": ["Ele fez o trabalho.", "O trabalho foi feito por ele.", "Ele fará o trabalho.", "Ele faz o trabalho.", "Ele terminou o relatório."], "c": 1, "comentario": "Na voz passiva analítica, o sujeito sofre a ação verbal: 'O trabalho foi feito'." },
+
+{ "q": "Figura de linguagem em 'coração de pedra':", "o": ["Metáfora", "Hipérbole", "Ironia", "Pleonasmo", "Eufemismo"], "c": 0, "comentario": "Há metáfora porque a expressão atribui, figuradamente, dureza ao coração." },
+
+{ "q": "Assinale a alternativa correta:", "o": ["Menas pessoas", "Menos pessoas", "Menos pessoa", "Menas pessoa", "Menosas pessoas"], "c": 1, "comentario": "'Menos' é palavra invariável." },
+
+{ "q": "O verbo 'intervir' deriva de:", "o": ["Ter", "Vir", "Ver", "Ir", "Pôr"], "c": 1, "comentario": "O verbo 'intervir' segue a conjugação do verbo 'vir'." },
+
+{ "q": "Assinale a alternativa com erro:", "o": ["Ele mesmo fez.", "Ela mesma fez.", "Eles mesmos fizeram.", "Ela mesmo fez.", "Nós mesmos resolvemos."], "c": 3, "comentario": "O termo 'mesmo' deve concordar com o substantivo a que se refere: 'Ela mesma fez'." },
+
+{ "q": "Uso correto do hífen:", "o": ["Anti-social", "Antissocial", "Anti social", "Antis-social", "Anti-ssocial"], "c": 1, "comentario": "Com prefixo terminado em vogal e segundo elemento iniciado por s, elimina-se o hífen e duplica-se a consoante." },
+
+{ "q": "Os tipos de predicado são:", "o": ["Nominal, verbal e verbo-nominal", "Direto, indireto e misto", "Simples, composto e oculto", "Coordenado e subordinado", "Principal e acessório"], "c": 0, "comentario": "A classificação tradicional dos predicados é: verbal, nominal e verbo-nominal." },
+
+{ "q": "Assinale a alternativa correta:", "o": ["A gente fomos", "A gente foi", "A gente iremos", "A gente irão", "A gente foram"], "c": 1, "comentario": "A expressão 'a gente' exige verbo na terceira pessoa do singular." },
+
+{ "q": "Na frase 'Vende-se casa', o 'se' é:", "o": ["Pronome reflexivo", "Partícula expletiva", "Partícula apassivadora", "Conjunção integrante", "Índice de indeterminação do sujeito"], "c": 2, "comentario": "Com verbo transitivo direto e sujeito paciente, o 'se' funciona como partícula apassivadora." },
+
+{ "q": "Assinale a alternativa em que todas as palavras estão corretamente grafadas:", "o": ["Excessão, privilégio, análise", "Exceção, privilégio, análise", "Exceção, previlégio, análise", "Exceção, privilégio, analize", "Exessão, privilégio, análise"], "c": 1, "comentario": "As formas corretas são 'exceção', 'privilégio' e 'análise'." },
+
+{ "q": "Na frase 'Os servidores chegaram cansados', o predicativo do sujeito é:", "o": ["Os", "Servidores", "Chegaram", "Cansados", "Os servidores"], "c": 3, "comentario": "O termo 'cansados' atribui uma característica ao sujeito após a ação de chegar." },
+
+{ "q": "Assinale a alternativa em que a concordância nominal está correta:", "o": ["Seguem anexo os documentos.", "Seguem anexas as fichas.", "Segue anexos os processos.", "Seguem anexa a planilha.", "Segue anexadas o relatório."], "c": 1, "comentario": "O adjetivo 'anexas' concorda corretamente com o substantivo feminino plural 'fichas'." },
+
+{ "q": "O antônimo de 'benevolente' é:", "o": ["Bondoso", "Generoso", "Severo", "Cordial", "Paciente"], "c": 2, "comentario": "'Severo' expressa ideia oposta à de benevolente, que remete à bondade e compreensão." },
+
+{ "q": "Assinale a alternativa em que a colocação pronominal está correta:", "o": ["Me informaram o resultado.", "Jamais disseram-me a verdade.", "Nunca me explicaram isso.", "Se entregou ao desespero.", "Me farei presente."], "c": 2, "comentario": "A palavra 'nunca' atrai o pronome para antes do verbo, caracterizando próclise obrigatória." },
+
+{ "q": "Na expressão 'água-furtada', o hífen é usado porque:", "o": ["Toda palavra composta leva hífen.", "Há prefixo terminado em vogal.", "Trata-se de composição lexical consagrada.", "A segunda palavra começa com vogal.", "É uma locução verbal."], "c": 2, "comentario": "Certas palavras compostas consagradas pelo uso mantêm o hífen." },
+
+{ "q": "Assinale a frase em que há sujeito indeterminado:", "o": ["Precisa-se de analistas experientes.", "Os analistas chegaram cedo.", "A comissão aprovou o texto.", "Beberibe cresce a cada ano.", "A sessão terminou tarde."], "c": 0, "comentario": "Com verbo transitivo indireto acompanhado de 'se', o sujeito é indeterminado." },
+
+{ "q": "A palavra 'porque' está corretamente empregada em:", "o": ["Não fui porque choveu.", "Explique o porque da ausência.", "Gostaria de saber porquê saiu.", "O caminho por que passamos era curto.", "Porque você não compareceu."], "c": 0, "comentario": "'Porque' é conjunção causal ou explicativa, como em 'não fui porque choveu'." },
+
+{ "q": "Assinale a alternativa em que há erro de acentuação:", "o": ["Lógica", "Análise", "Ideia", "Público", "Cráter"], "c": 4, "comentario": "O correto é 'caráter', com acento na penúltima sílaba." },
+
+{ "q": "O plural de 'mão' é:", "o": ["Mões", "Mãos", "Mãoses", "Maons", "Mãons"], "c": 1, "comentario": "A forma plural correta é 'mãos'." },
+
+{ "q": "Em 'A servidora parecia nervosa', o verbo é:", "o": ["Transitvo direto", "Transitvo indireto", "De ligação", "Intransitivo", "Auxiliar"], "c": 2, "comentario": "O verbo 'parecer' atua como verbo de ligação ao unir sujeito e predicativo." },
+
+{ "q": "Assinale a alternativa em que a vírgula foi empregada corretamente:", "o": ["Os servidores, chegaram cedo.", "Beberibe, fica no Ceará.", "Quando terminou a sessão, todos saíram.", "A Câmara aprovou, o projeto.", "O prefeito sancionou, a lei."], "c": 2, "comentario": "A vírgula separa corretamente a oração subordinada adverbial anteposta." },
+
+{ "q": "A expressão 'a fim de' indica:", "o": ["Causa", "Finalidade", "Consequência", "Oposição", "Explicação"], "c": 1, "comentario": "'A fim de' expressa finalidade, equivalente a 'para'." },
+
+{ "q": "Assinale a alternativa em que a palavra destacada é advérbio:", "o": ["A análise técnica foi precisa.", "O servidor respondeu rapidamente.", "A rápida decisão evitou atraso.", "O relatório estava completo.", "A sessão foi longa."], "c": 1, "comentario": "'Rapidamente' modifica o verbo 'respondeu', exercendo função de advérbio." },
+
+{ "q": "Na frase 'Eles trouxeram os autos', o verbo está no:", "o": ["Presente do indicativo", "Pretérito perfeito do indicativo", "Pretérito imperfeito do indicativo", "Futuro do presente", "Presente do subjuntivo"], "c": 1, "comentario": "A forma 'trouxeram' indica ação concluída no passado." },
+
+{ "q": "Assinale a alternativa em que há erro de plural:", "o": ["Cidadãos", "Pães", "Males", "Papéis", "Degrais"], "c": 4, "comentario": "O plural correto é 'degraus'." },
+
+{ "q": "O sinônimo de 'ratificar' é:", "o": ["Retificar", "Confirmar", "Anular", "Ocultar", "Suspender"], "c": 1, "comentario": "'Ratificar' significa confirmar, validar, reafirmar." },
+
+{ "q": "Em 'O parecer foi redigido com clareza', a expressão destacada indica:", "o": ["Lugar", "Tempo", "Modo", "Causa", "Companhia"], "c": 2, "comentario": "A locução 'com clareza' expressa circunstância de modo." },
+
+{ "q": "Assinale a alternativa em que a regência nominal está correta:", "o": ["Ele é apto em função pública.", "Ela está ansiosa com o resultado.", "O servidor é favorável da medida.", "A comissão ficou contrária o pedido.", "O diretor estava habituado de reuniões."], "c": 1, "comentario": "A construção 'ansiosa com o resultado' está correta no contexto apresentado." },
+
+{ "q": "A palavra 'mas' estabelece relação de:", "o": ["Adição", "Conclusão", "Oposição", "Explicação", "Alternância"], "c": 2, "comentario": "A conjunção 'mas' é adversativa, indicando contraste ou oposição." },
+
+{ "q": "Assinale a alternativa em que o pronome foi usado corretamente:", "o": ["Entre eu e você não há conflito.", "Isso é para mim resolver.", "O chefe pediu para eu analisar o processo.", "Ela trouxe o relatório para mim ler.", "O documento ficou entre mim e tu."], "c": 2, "comentario": "Antes de verbo no infinitivo, quando o pronome pratica a ação, usa-se o pronome reto: 'para eu analisar'." }
+
+],
+"Módulo 2: Direito": [
+
+{ "q": "Segundo o art. 37 da Constituição Federal, a Administração Pública direta e indireta obedecerá aos princípios de legalidade, impessoalidade, moralidade, publicidade e:", "o": ["Efetividade", "Eficiência", "Transparência", "Supremacia", "Proporcionalidade"], "c": 1, "comentario": "O conjunto clássico de princípios expressos no caput do art. 37 é conhecido pelo mnemônico LIMPE, sendo a eficiência um deles." },
+
+{ "q": "O remédio constitucional destinado a proteger direito líquido e certo, não amparado por habeas corpus nem habeas data, é o:", "o": ["Mandado de segurança", "Mandado de injunção", "Habeas data", "Habeas corpus", "Ação popular"], "c": 0, "comentario": "O mandado de segurança é cabível quando há violação ou ameaça a direito líquido e certo por autoridade pública ou agente no exercício de atribuições do poder público." },
+
+{ "q": "É livre a manifestação do pensamento, sendo:", "o": ["Admitido o anonimato em hipóteses administrativas", "Vedado o anonimato", "Permitido o anonimato em redes sociais", "Autorizado o anonimato mediante cadastro prévio", "Exigido anonimato em denúncias formais"], "c": 1, "comentario": "A Constituição Federal assegura a livre manifestação do pensamento, mas veda expressamente o anonimato." },
+
+{ "q": "Compete aos Municípios legislar sobre:", "o": ["Direito penal", "Direito civil", "Assuntos de interesse local", "Direito eleitoral", "Direito comercial"], "c": 2, "comentario": "A Constituição atribui aos Municípios competência para legislar sobre assuntos de interesse local e suplementar a legislação federal e estadual no que couber." },
+
+{ "q": "O prazo de validade do concurso público será de até:", "o": ["1 ano, sem prorrogação", "2 anos, prorrogável uma vez por igual período", "3 anos, sem prorrogação", "4 anos, prorrogável livremente", "5 anos, prorrogável uma vez"], "c": 1, "comentario": "A regra constitucional estabelece validade de até 2 anos, admitida uma única prorrogação por igual período." },
+
+{ "q": "O servidor nomeado para cargo de provimento efetivo adquire estabilidade após:", "o": ["1 ano de exercício", "2 anos de exercício", "3 anos de efetivo exercício", "4 anos de estágio", "5 anos de serviço público"], "c": 2, "comentario": "A estabilidade do servidor efetivo, segundo a Constituição, ocorre após 3 anos de efetivo exercício." },
+
+{ "q": "Sobre a acumulação remunerada de cargos públicos, assinale a alternativa permitida pela Constituição, havendo compatibilidade de horários:", "o": ["Dois cargos de analista administrativo", "Um cargo de professor com outro técnico ou científico", "Dois cargos de fiscal administrativo", "Um cargo de engenheiro com outro de procurador", "Dois cargos comissionados"], "c": 1, "comentario": "A Constituição admite, entre outras hipóteses, a acumulação de um cargo de professor com outro técnico ou científico, desde que haja compatibilidade de horários." },
+
+{ "q": "A responsabilidade civil do Estado, em regra, é:", "o": ["Subjetiva, dependendo sempre de dolo", "Objetiva, baseada na teoria do risco administrativo", "Objetiva, baseada sempre no risco integral", "Subjetiva, dependendo sempre de culpa grave", "Inexistente diante de ato administrativo"], "c": 1, "comentario": "A responsabilidade civil estatal é objetiva quanto aos danos causados por seus agentes, bastando dano, conduta e nexo causal, ressalvado o direito de regresso contra o agente culpado ou doloso." },
+
+{ "q": "Pelo princípio da autotutela, a Administração Pública pode:", "o": ["Somente revogar atos ilegais", "Somente anular atos inconvenientes", "Anular atos ilegais e revogar atos válidos por conveniência e oportunidade", "Modificar decisões judiciais transitadas em julgado", "Convalidar qualquer ato, inclusive com vício de finalidade"], "c": 2, "comentario": "A autotutela permite anular atos ilegais e revogar atos válidos que se tornaram inconvenientes ou inoportunos." },
+
+{ "q": "São elementos do ato administrativo:", "o": ["Competência, finalidade, forma, motivo e objeto", "Legalidade, legitimidade, moralidade, motivação e mérito", "Hierarquia, disciplina, polícia, competência e forma", "Tipicidade, autoexecutoriedade, imperatividade, finalidade e motivo", "Objeto, publicidade, eficiência, motivo e conveniência"], "c": 0, "comentario": "Os cinco elementos clássicos do ato administrativo são competência, finalidade, forma, motivo e objeto." },
+
+{ "q": "O poder administrativo que permite apurar infrações e aplicar sanções a servidores e particulares sujeitos à disciplina interna da Administração é o poder:", "o": ["Hierárquico", "De polícia", "Disciplinar", "Regulamentar", "Vinculado"], "c": 2, "comentario": "O poder disciplinar alcança aqueles que possuem vínculo especial com a Administração, como servidores e contratados." },
+
+{ "q": "Conforme a Lei nº 14.133/2021, é modalidade de licitação:", "o": ["Tomada de preços", "Convite", "Pregão", "Carta-consulta", "Consulta pública"], "c": 2, "comentario": "A nova lei mantém, entre outras, a modalidade pregão e extingue modalidades antigas como tomada de preços e convite." },
+
+{ "q": "Na Lei nº 14.133/2021, a modalidade obrigatória para aquisição de bens e serviços comuns é o:", "o": ["Leilão", "Concurso", "Diálogo competitivo", "Pregão", "Credenciamento"], "c": 3, "comentario": "Para bens e serviços comuns, a modalidade adequada é o pregão, por permitir disputa objetiva e ampla competitividade." },
+
+{ "q": "As cláusulas que asseguram posição de supremacia da Administração nos contratos administrativos são chamadas de:", "o": ["Cláusulas potestativas", "Cláusulas exorbitantes", "Cláusulas abusivas", "Cláusulas essenciais", "Cláusulas uniformes"], "c": 1, "comentario": "As cláusulas exorbitantes distinguem os contratos administrativos dos contratos privados, garantindo prerrogativas à Administração em nome do interesse público." },
+
+{ "q": "O retorno do servidor estável ao cargo anteriormente ocupado, em razão da invalidação de sua demissão, denomina-se:", "o": ["Readaptação", "Reversão", "Recondução", "Reintegração", "Aproveitamento"], "c": 3, "comentario": "A reintegração ocorre quando a demissão é anulada, assegurando ao servidor o retorno ao cargo e o ressarcimento devido." },
+
+{ "q": "O retorno à atividade de servidor aposentado chama-se:", "o": ["Reversão", "Recondução", "Readmissão", "Aproveitamento", "Remoção"], "c": 0, "comentario": "Reversão é o retorno do aposentado à atividade, nos casos previstos em lei." },
+
+{ "q": "Após as alterações promovidas pela Lei nº 14.230/2021, o ato de improbidade administrativa exige:", "o": ["Culpa leve", "Culpa grave", "Dolo", "Erro formal", "Responsabilidade objetiva"], "c": 2, "comentario": "A improbidade administrativa passou a exigir dolo, não sendo suficiente a mera culpa para configuração do ato ímprobo." },
+
+{ "q": "Não podem ser objeto de delegação administrativa:", "o": ["Atos de mero expediente", "Atos instrutórios", "Edição de atos normativos, decisão de recursos administrativos e matérias de competência exclusiva", "Despachos ordinatórios", "Atividades materiais de execução"], "c": 2, "comentario": "Há limites à delegação. Não se delegam atos normativos, decisão de recursos administrativos nem matérias de competência exclusiva." },
+
+{ "q": "As ruas, praças e estradas públicas são bens:", "o": ["Dominicais", "Particulares de uso administrativo", "De uso especial", "De uso comum do povo", "Patrimoniais disponíveis"], "c": 3, "comentario": "Bens de uso comum do povo são destinados à utilização geral pela coletividade, como ruas, praças e mares." },
+
+{ "q": "O atributo do ato administrativo que permite impor obrigações independentemente da concordância do administrado é a:", "o": ["Tipicidade", "Presunção de legitimidade", "Imperatividade", "Motivação", "Autoexecutoriedade"], "c": 2, "comentario": "A imperatividade permite que certos atos administrativos se imponham coercitivamente aos administrados." },
+
+{ "q": "Em regra, o Poder Judiciário controla os atos administrativos quanto à:", "o": ["Conveniência", "Oportunidade", "Legalidade", "Eficiência gerencial", "Vantagem econômica"], "c": 2, "comentario": "O Judiciário exerce controle de legalidade, não podendo substituir o administrador na análise do mérito administrativo, salvo ilegalidades." },
+
+{ "q": "O critério de julgamento voltado à escolha da proposta que gere maior economia para a Administração é:", "o": ["Maior lance", "Melhor técnica", "Maior retorno econômico", "Maior desconto sucessivo", "Menor taxa administrativa"], "c": 2, "comentario": "O maior retorno econômico é aplicável, por exemplo, em contratos de eficiência, em que a remuneração pode estar vinculada à economia gerada." },
+
+{ "q": "É brasileiro nato o nascido no estrangeiro de pai brasileiro ou mãe brasileira, desde que:", "o": ["Resida no Brasil por qualquer período e manifeste interesse", "Seja registrado em repartição brasileira competente ou venha residir no Brasil e opte, após a maioridade, pela nacionalidade brasileira", "Tenha concluído o ensino médio no Brasil", "Possua imóvel urbano no país", "Preste concurso público federal"], "c": 1, "comentario": "A Constituição prevê como hipóteses de nacionalidade nata o registro em repartição brasileira competente ou a posterior residência no Brasil com opção pela nacionalidade." },
+
+{ "q": "Constitui sanção possível por ato de improbidade administrativa:", "o": ["Perda da função pública", "Prisão automática no mesmo processo cível", "Cassação da naturalização", "Expulsão do território nacional", "Perda automática dos direitos civis sem sentença"], "c": 0, "comentario": "Entre as sanções civis por improbidade estão perda da função pública, suspensão de direitos políticos, multa civil e ressarcimento do dano, conforme o caso." },
+
+{ "q": "A idade mínima para ser eleito vereador é de:", "o": ["16 anos", "18 anos", "21 anos", "25 anos", "30 anos"], "c": 1, "comentario": "Para o cargo de vereador, a idade mínima constitucional é de 18 anos." },
+
+{ "q": "O mandado de injunção é cabível quando houver:", "o": ["Ameaça à liberdade de locomoção", "Ausência de norma regulamentadora que inviabilize o exercício de direitos e liberdades constitucionais", "Necessidade de obter informações pessoais", "Violação a direito líquido e certo por autoridade", "Lesão ao patrimônio público por particular"], "c": 1, "comentario": "O mandado de injunção serve para suprir omissão normativa que impeça o exercício de direitos constitucionais." },
+
+{ "q": "No âmbito municipal, a função legislativa é exercida pela:", "o": ["Prefeitura", "Câmara Municipal", "Assembleia Legislativa", "Secretaria de Governo", "Procuradoria Municipal"], "c": 1, "comentario": "O Poder Legislativo municipal é exercido pela Câmara Municipal, composta pelos vereadores." },
+
+{ "q": "A autoexecutoriedade permite que a Administração:", "o": ["Execute certas decisões diretamente, sem necessidade de autorização judicial prévia, quando a lei permitir", "Ignore o devido processo legal em qualquer hipótese", "Revogue leis aprovadas pela Câmara", "Dispense licitação sem justificativa", "Substitua integralmente a atuação do Judiciário"], "c": 0, "comentario": "A autoexecutoriedade autoriza a execução material de alguns atos administrativos diretamente pela Administração, nos limites legais." },
+
+{ "q": "Quando o agente público pratica ato visando fim diverso daquele previsto em lei, ocorre:", "o": ["Competência derivada", "Desvio de poder", "Convalidação tácita", "Revogação imprópria", "Caducidade administrativa"], "c": 1, "comentario": "O desvio de poder ou desvio de finalidade ocorre quando o agente atua formalmente dentro da competência, mas com finalidade ilegal." },
+
+{ "q": "A contratação de artista consagrado pela crítica ou opinião pública, observados os requisitos legais, ocorre por:", "o": ["Pregão", "Dispensa de licitação", "Inexigibilidade de licitação", "Concorrência", "Leilão"], "c": 2, "comentario": "A inviabilidade de competição justifica a inexigibilidade, como ocorre em certas contratações artísticas." },
+
+{ "q": "Um decreto regulamentar do Chefe do Executivo é exemplo de ato administrativo:", "o": ["Negocial", "Enunciativo", "Normativo", "Punitivo", "Ordinatório"], "c": 2, "comentario": "Atos normativos contêm comandos gerais e abstratos, como decretos regulamentares e resoluções." },
+
+{ "q": "O poder de polícia administrativa caracteriza-se por:", "o": ["Aplicar penas criminais", "Restringir direitos e atividades em benefício do interesse coletivo", "Julgar litígios entre particulares", "Editar a Constituição", "Exercer função legislativa típica"], "c": 1, "comentario": "O poder de polícia limita o exercício de direitos individuais para proteção do interesse público, como na fiscalização sanitária e urbanística." },
+
+{ "q": "A vacância do cargo público pode decorrer de:", "o": ["Nomeação", "Posse", "Exercício", "Exoneração", "Designação"], "c": 3, "comentario": "Vacância é a desocupação do cargo, podendo decorrer, entre outras hipóteses, de exoneração, demissão, aposentadoria e falecimento." },
+
+{ "q": "O princípio constitucional que exige atuação ética, honesta e leal do administrador é o da:", "o": ["Publicidade", "Moralidade", "Eficiência", "Legalidade formal", "Especialidade"], "c": 1, "comentario": "A moralidade administrativa exige compatibilidade da conduta estatal com padrões éticos e de boa-fé." },
+
+{ "q": "Sobre concessão e permissão de serviço público, é correto afirmar que:", "o": ["Dispensam licitação em regra", "Concessão e permissão exigem licitação", "Permissão só pode ser dada a autarquia", "Concessão depende de decreto legislativo estadual", "Permissão é sempre definitiva e irretratável"], "c": 1, "comentario": "Tanto a concessão quanto a permissão de serviço público exigem prévia licitação, observadas as regras legais." },
+
+{ "q": "A lei municipal deve observar, entre outros, o princípio da:", "o": ["Supremacia patrimonial privada", "Hierarquia entre municípios", "Constitucionalidade", "Livre arbítrio administrativo absoluto", "Soberania municipal internacional"], "c": 2, "comentario": "Toda lei municipal deve respeitar a Constituição Federal e a Constituição Estadual, conforme o sistema hierárquico normativo." },
+
+{ "q": "O controle exercido pela própria Administração sobre seus órgãos e agentes, no âmbito interno, é denominado controle:", "o": ["Jurisdicional", "Legislativo", "Administrativo", "Popular", "Financeiro externo"], "c": 2, "comentario": "O controle administrativo interno decorre do poder de autotutela e da hierarquia existente na estrutura da Administração." },
+
+{ "q": "Os cargos em comissão destinam-se, preferencialmente, às atribuições de:", "o": ["Natureza operacional repetitiva", "Chefia, direção e assessoramento", "Fiscalização tributária de carreira", "Execução material permanente", "Atividades técnicas exclusivas de efetivos"], "c": 1, "comentario": "A Constituição reserva os cargos em comissão para funções de direção, chefia e assessoramento." },
+
+{ "q": "O direito de petição aos Poderes Públicos é assegurado:", "o": ["Mediante pagamento de taxa", "Independentemente do pagamento de taxas", "Somente a advogados", "Apenas a servidores públicos", "Exclusivamente a eleitores em dia"], "c": 1, "comentario": "O direito de petição é garantia constitucional exercida independentemente do pagamento de taxas." },
+
+{ "q": "A anulação do ato administrativo produz efeitos, em regra:", "o": ["Apenas para o futuro", "Retroativos", "Somente após autorização legislativa", "Condicionados à concordância do administrado", "Exclusivamente financeiros"], "c": 1, "comentario": "Como a anulação decorre de ilegalidade, seus efeitos, em regra, retroagem, ressalvadas situações protegidas pela segurança jurídica." }
+
+],
+"Módulo 3: Adm Pública": [
+
+{ "q": "O modelo patrimonialista de administração pública caracteriza-se por:", "o": ["Separação entre público e privado", "Confusão entre patrimônio público e privado", "Foco em resultados", "Controle por desempenho", "Gestão por metas"], "c": 1, "comentario": "No patrimonialismo, não há distinção clara entre o que é público e o que é privado." },
+
+{ "q": "A administração burocrática foi implantada com o objetivo principal de:", "o": ["Aumentar lucros", "Combater o patrimonialismo", "Eliminar regras", "Privatizar o Estado", "Reduzir servidores"], "c": 1, "comentario": "A burocracia surge para combater práticas patrimonialistas, com foco em regras e controle." },
+
+{ "q": "A administração gerencial tem como foco principal:", "o": ["Processos formais", "Hierarquia rígida", "Resultados e eficiência", "Controle prévio absoluto", "Formalidade excessiva"], "c": 2, "comentario": "O modelo gerencial busca eficiência, resultados e qualidade no serviço público." },
+
+{ "q": "O conceito de accountability refere-se a:", "o": ["Controle interno", "Prestação de contas e responsabilização", "Hierarquia administrativa", "Execução orçamentária", "Planejamento estratégico"], "c": 1, "comentario": "Accountability envolve transparência, prestação de contas e responsabilização dos gestores." },
+
+{ "q": "Governança pública está relacionada à:", "o": ["Execução direta de tarefas", "Capacidade política de governar", "Capacidade de gestão e implementação", "Controle externo exclusivo", "Orçamento público"], "c": 2, "comentario": "Governança envolve estrutura, processos e capacidade de gestão." },
+
+{ "q": "Planejamento estratégico é caracterizado por:", "o": ["Curto prazo", "Médio prazo", "Longo prazo", "Execução diária", "Controle imediato"], "c": 2, "comentario": "O planejamento estratégico define diretrizes de longo prazo." },
+
+{ "q": "A análise SWOT avalia:", "o": ["Somente ambiente interno", "Somente ambiente externo", "Ambiente interno e externo", "Somente riscos", "Somente oportunidades"], "c": 2, "comentario": "SWOT analisa forças, fraquezas, oportunidades e ameaças." },
+
+{ "q": "Forças e fraquezas pertencem ao ambiente:", "o": ["Externo", "Interno", "Político", "Legal", "Econômico"], "c": 1, "comentario": "São fatores internos à organização." },
+
+{ "q": "O Balanced Scorecard avalia desempenho com base em:", "o": ["Lucro apenas", "Clientes apenas", "4 perspectivas", "Processos apenas", "Indicadores financeiros"], "c": 2, "comentario": "As quatro perspectivas são: financeira, clientes, processos internos e aprendizado." },
+
+{ "q": "O ciclo PDCA significa:", "o": ["Planejar, Desenvolver, Controlar, Ajustar", "Planejar, Executar, Verificar, Agir", "Preparar, Delegar, Conferir, Avaliar", "Planejar, Dirigir, Controlar, Avaliar", "Programar, Desenvolver, Corrigir, Aplicar"], "c": 1, "comentario": "PDCA: Plan, Do, Check, Act." },
+
+{ "q": "Projeto é definido como:", "o": ["Processo contínuo", "Atividade rotineira", "Esforço temporário com resultado único", "Atividade repetitiva", "Função administrativa"], "c": 2, "comentario": "Projeto tem início, meio e fim definidos." },
+
+{ "q": "Eficiência significa:", "o": ["Alcançar objetivo", "Usar recursos da melhor forma", "Gerar impacto social", "Aumentar custos", "Eliminar processos"], "c": 1, "comentario": "Eficiência é fazer bem com menos recursos." },
+
+{ "q": "Eficácia significa:", "o": ["Fazer com menos recursos", "Alcançar resultados", "Planejar ações", "Controlar custos", "Executar tarefas"], "c": 1, "comentario": "Eficácia é atingir o objetivo." },
+
+{ "q": "Efetividade está relacionada a:", "o": ["Custo", "Tempo", "Impacto social", "Planejamento", "Execução"], "c": 2, "comentario": "Efetividade mede o impacto real das ações." },
+
+{ "q": "Na liderança autocrática, o líder:", "o": ["Compartilha decisões", "Centraliza decisões", "Delegar totalmente", "Não lidera", "Evita controle"], "c": 1, "comentario": "O líder autocrático concentra o poder decisório." },
+
+{ "q": "Liderança democrática caracteriza-se por:", "o": ["Centralização", "Participação da equipe", "Ausência de regras", "Foco em punição", "Controle rígido"], "c": 1, "comentario": "Valoriza participação e colaboração." },
+
+{ "q": "Liderança liberal (laissez-faire) é:", "o": ["Controle rígido", "Autonomia total da equipe", "Autoritária", "Centralizada", "Formal"], "c": 1, "comentario": "Há liberdade para tomada de decisão pelos membros." },
+
+{ "q": "Segundo Maslow, a base da pirâmide é:", "o": ["Autoestima", "Sociais", "Fisiológicas", "Segurança", "Realização"], "c": 2, "comentario": "Necessidades fisiológicas são as mais básicas." },
+
+{ "q": "Necessidades de segurança incluem:", "o": ["Alimentação", "Emprego e estabilidade", "Amizade", "Reconhecimento", "Autorrealização"], "c": 1, "comentario": "Relacionam-se à proteção e estabilidade." },
+
+{ "q": "Na teoria de Herzberg, salário é fator:", "o": ["Motivacional", "Higiênico", "Estratégico", "Operacional", "Psicológico"], "c": 1, "comentario": "Evita insatisfação, mas não gera motivação." },
+
+{ "q": "Fatores motivacionais incluem:", "o": ["Salário", "Condições físicas", "Reconhecimento", "Segurança", "Políticas"], "c": 2, "comentario": "Relacionam-se ao crescimento e realização." },
+
+{ "q": "Teoria X considera o trabalhador:", "o": ["Motivado", "Responsável", "Preguiçoso por natureza", "Criativo", "Autônomo"], "c": 2, "comentario": "Visão negativa do comportamento humano." },
+
+{ "q": "Teoria Y considera o trabalhador:", "o": ["Desinteressado", "Criativo e responsável", "Preguiçoso", "Dependente", "Ineficiente"], "c": 1, "comentario": "Visão positiva do comportamento humano." },
+
+{ "q": "Cultura organizacional refere-se a:", "o": ["Regras formais", "Valores e crenças", "Estrutura física", "Hierarquia", "Controle"], "c": 1, "comentario": "Inclui valores, hábitos e crenças." },
+
+{ "q": "Artefatos são:", "o": ["Valores ocultos", "Crenças profundas", "Elementos visíveis", "Normas legais", "Estratégias"], "c": 2, "comentario": "São aspectos visíveis da cultura." },
+
+{ "q": "Clima organizacional refere-se a:", "o": ["Estrutura física", "Percepção dos funcionários", "Leis", "Organograma", "Regimento"], "c": 1, "comentario": "Reflete o ambiente percebido pelos membros." },
+
+{ "q": "Processo administrativo envolve:", "o": ["Planejar, organizar, dirigir, controlar", "Executar apenas", "Planejar apenas", "Controlar apenas", "Organizar apenas"], "c": 0, "comentario": "São as funções clássicas da administração." },
+
+{ "q": "Organização envolve:", "o": ["Planejar metas", "Distribuir tarefas", "Controlar desempenho", "Executar ações", "Avaliar resultados"], "c": 1, "comentario": "Define estrutura e divisão de trabalho." },
+
+{ "q": "Direção envolve:", "o": ["Controle", "Execução", "Liderança e motivação", "Planejamento", "Orçamento"], "c": 2, "comentario": "Relaciona-se à condução de pessoas." },
+
+{ "q": "Controle envolve:", "o": ["Planejar", "Comparar resultados", "Executar", "Delegar", "Organizar"], "c": 1, "comentario": "Avalia resultados e corrige desvios." },
+
+{ "q": "Descentralização significa:", "o": ["Centralizar decisões", "Distribuir decisões", "Eliminar hierarquia", "Criar regras", "Controlar ações"], "c": 1, "comentario": "Distribui autoridade na organização." },
+
+{ "q": "Centralização significa:", "o": ["Delegar", "Distribuir", "Concentrar decisões", "Eliminar regras", "Compartilhar poder"], "c": 2, "comentario": "As decisões ficam no topo." },
+
+{ "q": "Eficiência administrativa busca:", "o": ["Gastar mais", "Reduzir qualidade", "Otimizar recursos", "Eliminar processos", "Aumentar burocracia"], "c": 2, "comentario": "Fazer mais com menos." },
+
+{ "q": "Planejamento tático ocorre:", "o": ["Curto prazo operacional", "Médio prazo", "Longo prazo", "Imediato", "Estratégico"], "c": 1, "comentario": "Intermediário entre estratégico e operacional." },
+
+{ "q": "Planejamento operacional é:", "o": ["Longo prazo", "Médio prazo", "Curto prazo", "Estratégico", "Político"], "c": 2, "comentario": "Focado nas atividades do dia a dia." },
+
+{ "q": "Missão organizacional define:", "o": ["Futuro", "Objetivo atual", "Estratégia", "Controle", "Processos"], "c": 1, "comentario": "Define a razão de existir da organização." },
+
+{ "q": "Visão organizacional define:", "o": ["Presente", "Passado", "Futuro desejado", "Controle", "Normas"], "c": 2, "comentario": "Representa onde a organização quer chegar." },
+
+{ "q": "Valores organizacionais são:", "o": ["Regras legais", "Crenças institucionais", "Estrutura física", "Controle", "Hierarquia"], "c": 1, "comentario": "Guiam o comportamento organizacional." },
+
+{ "q": "Indicadores de desempenho servem para:", "o": ["Executar tarefas", "Medir resultados", "Planejar ações", "Organizar equipes", "Delegar funções"], "c": 1, "comentario": "Avaliam o desempenho organizacional." },
+
+{ "q": "Gestão por resultados foca em:", "o": ["Processos", "Normas", "Resultados", "Hierarquia", "Formalidade"], "c": 2, "comentario": "Prioriza entrega e desempenho." }
+
+],
+"Módulo 4: AFO": [
+
+{ "q": "O orçamento público no Brasil é regulamentado principalmente pela:", "o": ["Lei nº 8.666/93", "Lei nº 4.320/64", "Lei nº 8.112/90", "Lei nº 14.133/21", "Lei nº 9.784/99"], "c": 1, "comentario": "A Lei nº 4.320/64 estabelece normas gerais de direito financeiro para elaboração e controle dos orçamentos públicos." },
+
+{ "q": "O princípio orçamentário que determina que todas as receitas e despesas devem constar no orçamento é o da:", "o": ["Legalidade", "Universalidade", "Anualidade", "Exclusividade", "Publicidade"], "c": 1, "comentario": "O princípio da universalidade exige que todas as receitas e despesas estejam previstas no orçamento." },
+
+{ "q": "O princípio da anualidade estabelece que o orçamento:", "o": ["Vale por tempo indeterminado", "Deve ser executado em um exercício financeiro", "Não possui prazo", "É permanente", "É facultativo"], "c": 1, "comentario": "O orçamento público tem vigência de um exercício financeiro, geralmente coincidente com o ano civil." },
+
+{ "q": "A LOA significa:", "o": ["Lei de Organização Administrativa", "Lei Orçamentária Anual", "Lei de Ordem Administrativa", "Lei de Operação Anual", "Lei de Organização Anual"], "c": 1, "comentario": "A LOA estima receitas e fixa despesas para o exercício financeiro." },
+
+{ "q": "O PPA tem duração de:", "o": ["1 ano", "2 anos", "3 anos", "4 anos", "5 anos"], "c": 3, "comentario": "O Plano Plurianual tem vigência de quatro anos." },
+
+{ "q": "A LDO tem como função principal:", "o": ["Executar o orçamento", "Estabelecer metas e prioridades", "Fiscalizar receitas", "Criar tributos", "Controlar despesas"], "c": 1, "comentario": "A LDO orienta a elaboração da LOA, definindo metas e prioridades." },
+
+{ "q": "Receita pública é:", "o": ["Saída de recursos", "Entrada de recursos", "Controle financeiro", "Planejamento", "Despesa obrigatória"], "c": 1, "comentario": "Receita pública corresponde ao ingresso de recursos nos cofres públicos." },
+
+{ "q": "Despesa pública é:", "o": ["Entrada de recursos", "Saída de recursos", "Planejamento", "Controle interno", "Fiscalização"], "c": 1, "comentario": "Despesa pública representa a aplicação de recursos financeiros pelo Estado." },
+
+{ "q": "Receitas correntes incluem:", "o": ["Operações de crédito", "Alienação de bens", "Tributos", "Amortização", "Empréstimos"], "c": 2, "comentario": "Tributos são receitas correntes." },
+
+{ "q": "Receitas de capital incluem:", "o": ["Impostos", "Taxas", "Contribuições", "Operações de crédito", "Multas"], "c": 3, "comentario": "Operações de crédito são receitas de capital." },
+
+{ "q": "Despesa corrente inclui:", "o": ["Investimentos", "Inversões financeiras", "Pessoal e custeio", "Amortização", "Obras"], "c": 2, "comentario": "Despesas correntes mantêm o funcionamento da máquina pública." },
+
+{ "q": "Despesa de capital inclui:", "o": ["Salários", "Material de consumo", "Investimentos", "Serviços", "Custeio"], "c": 2, "comentario": "Investimentos ampliam o patrimônio público." },
+
+{ "q": "Empenho é:", "o": ["Pagamento", "Reserva de dotação", "Execução final", "Receita", "Controle"], "c": 1, "comentario": "Empenho é o primeiro estágio da despesa." },
+
+{ "q": "Liquidação da despesa significa:", "o": ["Reserva de recursos", "Verificação do direito do credor", "Pagamento direto", "Cancelamento", "Planejamento"], "c": 1, "comentario": "Confirma que o serviço foi prestado ou bem entregue." },
+
+{ "q": "Pagamento é:", "o": ["Primeiro estágio", "Segundo estágio", "Terceiro estágio", "Controle", "Planejamento"], "c": 2, "comentario": "Pagamento é o último estágio da despesa." },
+
+{ "q": "Créditos adicionais são:", "o": ["Receitas extras", "Autorizações de despesas não previstas", "Tributos", "Despesas fixas", "Controle financeiro"], "c": 1, "comentario": "Servem para ajustar o orçamento." },
+
+{ "q": "Crédito suplementar serve para:", "o": ["Criar nova despesa", "Reforçar dotação existente", "Eliminar despesa", "Criar receita", "Cancelar orçamento"], "c": 1, "comentario": "Complementa dotação já existente." },
+
+{ "q": "Crédito especial é:", "o": ["Para reforço", "Para despesa nova", "Para emergência", "Para receita", "Para controle"], "c": 1, "comentario": "Destinado a despesas não previstas." },
+
+{ "q": "Crédito extraordinário é:", "o": ["Para rotina", "Para emergência", "Para reforço", "Para controle", "Para planejamento"], "c": 1, "comentario": "Usado em casos urgentes e imprevisíveis." },
+
+{ "q": "O exercício financeiro coincide com:", "o": ["Ano fiscal", "Ano civil", "Ano político", "Mandato", "Período eleitoral"], "c": 1, "comentario": "Vai de 1º de janeiro a 31 de dezembro." },
+
+{ "q": "Restos a pagar são:", "o": ["Receitas não arrecadadas", "Despesas empenhadas não pagas", "Despesas pagas", "Receitas extras", "Tributos"], "c": 1, "comentario": "Despesas comprometidas e não quitadas." },
+
+{ "q": "Dívida ativa refere-se a:", "o": ["Despesas", "Receitas a receber", "Pagamentos", "Investimentos", "Controle"], "c": 1, "comentario": "Créditos da administração não pagos pelos contribuintes." },
+
+{ "q": "Lei de Responsabilidade Fiscal trata de:", "o": ["Licitação", "Gestão fiscal responsável", "Contratos", "Tributos", "Planejamento urbano"], "c": 1, "comentario": "Estabelece limites e regras fiscais." },
+
+{ "q": "Despesa obrigatória é:", "o": ["Opcional", "Prevista em lei", "Eventual", "Extraordinária", "Voluntária"], "c": 1, "comentario": "Deve ser executada obrigatoriamente." },
+
+{ "q": "Superávit ocorre quando:", "o": ["Despesa maior que receita", "Receita maior que despesa", "Equilíbrio", "Déficit", "Sem orçamento"], "c": 1, "comentario": "Indica resultado positivo." },
+
+{ "q": "Déficit ocorre quando:", "o": ["Receita maior", "Despesa maior", "Equilíbrio", "Sem receita", "Sem despesa"], "c": 1, "comentario": "Indica resultado negativo." },
+
+{ "q": "Equilíbrio orçamentário ocorre quando:", "o": ["Receita maior", "Despesa maior", "Receita igual despesa", "Sem controle", "Sem previsão"], "c": 2, "comentario": "Receitas e despesas se equivalem." },
+
+{ "q": "Controle interno é realizado por:", "o": ["Tribunal de Contas", "Poder Judiciário", "Própria Administração", "Congresso", "População"], "c": 2, "comentario": "Controle interno ocorre dentro do órgão." },
+
+{ "q": "Controle externo é exercido por:", "o": ["Administração", "Tribunal de Contas", "Servidores", "Prefeitura", "Secretarias"], "c": 1, "comentario": "Controle externo auxilia o Legislativo." },
+
+{ "q": "O orçamento público é:", "o": ["Opcional", "Obrigatório", "Irrelevante", "Eventual", "Privado"], "c": 1, "comentario": "É instrumento obrigatório de planejamento." },
+
+{ "q": "A receita tributária inclui:", "o": ["Empréstimos", "Impostos", "Doações", "Alienações", "Operações"], "c": 1, "comentario": "Impostos são receitas tributárias." },
+
+{ "q": "Despesas com pessoal são:", "o": ["De capital", "Correntes", "Extraordinárias", "Eventuais", "Indiretas"], "c": 1, "comentario": "São despesas correntes." },
+
+{ "q": "Investimentos são:", "o": ["Correntes", "Capital", "Extraordinários", "Eventuais", "Tributários"], "c": 1, "comentario": "Geram aumento do patrimônio." },
+
+{ "q": "Dotação orçamentária é:", "o": ["Receita", "Limite de gasto autorizado", "Pagamento", "Controle", "Planejamento"], "c": 1, "comentario": "Define quanto pode ser gasto." },
+
+{ "q": "Orçamento-programa prioriza:", "o": ["Regras", "Resultados", "Controle", "Formalidade", "Hierarquia"], "c": 1, "comentario": "Foco em resultados e programas." },
+
+{ "q": "Receita prevista é:", "o": ["Efetiva", "Estimativa", "Obrigatória", "Final", "Executada"], "c": 1, "comentario": "Antes da arrecadação é apenas estimada." },
+
+{ "q": "Execução orçamentária ocorre:", "o": ["Planejamento", "Durante o exercício", "Após o exercício", "Antes da lei", "Sem previsão"], "c": 1, "comentario": "Acontece durante o ano." },
+
+{ "q": "Despesa fixada é:", "o": ["Estimativa", "Autorização", "Pagamento", "Controle", "Receita"], "c": 1, "comentario": "Despesa autorizada pela LOA." },
+
+{ "q": "Planejamento público envolve:", "o": ["PPA, LDO e LOA", "Apenas LOA", "Apenas PPA", "Apenas LDO", "Nenhum"], "c": 0, "comentario": "São os três instrumentos básicos." },
+
+{ "q": "Transparência fiscal exige:", "o": ["Sigilo", "Publicidade", "Controle interno", "Planejamento", "Execução"], "c": 1, "comentario": "A gestão deve ser transparente." }
+
+],
+"Módulo 5: Legislação": [
+
+{ "q": "A Constituição Federal estabelece que o Município reger-se-á por:", "o": ["Lei complementar estadual", "Lei orgânica", "Decreto do prefeito", "Regimento interno", "Código civil"], "c": 1, "comentario": "O Município é regido por sua Lei Orgânica, aprovada pela Câmara Municipal." },
+
+{ "q": "A Lei Orgânica do Município é aprovada por:", "o": ["Prefeito", "Câmara Municipal", "Tribunal de Justiça", "Assembleia Legislativa", "Ministério Público"], "c": 1, "comentario": "A Câmara Municipal elabora e aprova a Lei Orgânica." },
+
+{ "q": "O Poder Legislativo municipal é exercido por:", "o": ["Prefeito", "Câmara Municipal", "Secretarias", "Tribunal de Contas", "Governo Estadual"], "c": 1, "comentario": "A Câmara Municipal exerce o Poder Legislativo." },
+
+{ "q": "O Poder Executivo municipal é exercido por:", "o": ["Vereadores", "Prefeito", "Juiz", "Promotor", "Tribunal"], "c": 1, "comentario": "O Prefeito é o chefe do Executivo municipal." },
+
+{ "q": "O mandato do Prefeito é de:", "o": ["2 anos", "3 anos", "4 anos", "5 anos", "6 anos"], "c": 2, "comentario": "O mandato é de 4 anos, com possibilidade de reeleição." },
+
+{ "q": "Os vereadores exercem mandato de:", "o": ["2 anos", "3 anos", "4 anos", "5 anos", "6 anos"], "c": 2, "comentario": "O mandato dos vereadores também é de 4 anos." },
+
+{ "q": "A função principal do vereador é:", "o": ["Executar obras", "Legislar e fiscalizar", "Julgar processos", "Administrar recursos", "Cobrar impostos"], "c": 1, "comentario": "O vereador legisla e fiscaliza o Executivo." },
+
+{ "q": "O regimento interno da Câmara trata de:", "o": ["Orçamento público", "Organização interna da Câmara", "Tributos", "Educação", "Saúde"], "c": 1, "comentario": "Define funcionamento interno do Legislativo." },
+
+{ "q": "A fiscalização do Município é exercida pelo:", "o": ["Prefeito", "Câmara Municipal com auxílio do Tribunal de Contas", "Tribunal Federal", "Ministério Público sozinho", "Secretarias"], "c": 1, "comentario": "Controle externo com apoio do Tribunal de Contas." },
+
+{ "q": "A iniciativa popular permite:", "o": ["Criar leis pelo povo", "Executar leis", "Julgar leis", "Anular leis", "Suspender leis"], "c": 0, "comentario": "A população pode propor projetos de lei." },
+
+{ "q": "A sanção de uma lei é realizada pelo:", "o": ["Vereador", "Prefeito", "Juiz", "Tribunal", "Promotor"], "c": 1, "comentario": "Após aprovação, o prefeito sanciona ou veta." },
+
+{ "q": "O veto do prefeito pode ser derrubado por:", "o": ["População", "Câmara Municipal", "Tribunal", "Governo Estadual", "Secretarias"], "c": 1, "comentario": "A Câmara pode rejeitar o veto." },
+
+{ "q": "A função fiscalizadora da Câmara inclui:", "o": ["Julgar crimes", "Controlar contas públicas", "Executar orçamento", "Criar tributos", "Administrar serviços"], "c": 1, "comentario": "Fiscaliza a gestão do Executivo." },
+
+{ "q": "A sessão legislativa ocorre:", "o": ["Somente quando convocada", "Regularmente conforme calendário", "Apenas em emergência", "Somente com prefeito", "Sem regras"], "c": 1, "comentario": "Segue calendário definido no regimento." },
+
+{ "q": "O quórum é:", "o": ["Tempo de sessão", "Número mínimo de presença", "Tipo de votação", "Cargo público", "Lei"], "c": 1, "comentario": "É o número mínimo para deliberação." },
+
+{ "q": "Projeto de lei é:", "o": ["Lei pronta", "Proposta de lei", "Decreto", "Regra interna", "Norma judicial"], "c": 1, "comentario": "Projeto de lei é proposta em tramitação." },
+
+{ "q": "A promulgação de uma lei ocorre:", "o": ["Antes da votação", "Após aprovação", "Antes da proposta", "Sem votação", "Sem sanção"], "c": 1, "comentario": "Após aprovação e sanção/veto." },
+
+{ "q": "A publicidade dos atos públicos garante:", "o": ["Sigilo", "Transparência", "Controle interno", "Hierarquia", "Execução"], "c": 1, "comentario": "Permite acesso da população." },
+
+{ "q": "O controle social é exercido por:", "o": ["Prefeito", "Tribunal", "População", "Secretarias", "Vereadores"], "c": 2, "comentario": "A sociedade fiscaliza o poder público." },
+
+{ "q": "O mandato eletivo é:", "o": ["Permanente", "Temporário", "Vitalício", "Opcional", "Indeterminado"], "c": 1, "comentario": "Tem duração determinada." },
+
+{ "q": "Lei complementar exige:", "o": ["Maioria simples", "Maioria absoluta", "Unanimidade", "Sem votação", "Consulta pública"], "c": 1, "comentario": "Exige maioria absoluta." },
+
+{ "q": "Lei ordinária exige:", "o": ["Maioria simples", "Maioria absoluta", "Unanimidade", "Sem votação", "Consulta"], "c": 0, "comentario": "Regra geral: maioria simples." },
+
+{ "q": "Decreto é ato do:", "o": ["Legislativo", "Executivo", "Judiciário", "População", "Tribunal"], "c": 1, "comentario": "Emitido pelo chefe do Executivo." },
+
+{ "q": "Resolução é ato do:", "o": ["Executivo", "Legislativo", "Judiciário", "Prefeito", "Secretaria"], "c": 1, "comentario": "Usado no âmbito da Câmara." },
+
+{ "q": "Emenda à Lei Orgânica exige:", "o": ["Maioria simples", "Maioria qualificada", "Sem votação", "Consulta popular", "Aprovação judicial"], "c": 1, "comentario": "Requer quórum qualificado." },
+
+{ "q": "O prefeito pode:", "o": ["Legislar sozinho", "Executar políticas públicas", "Julgar processos", "Criar leis sem Câmara", "Ignorar orçamento"], "c": 1, "comentario": "Executa ações do governo municipal." },
+
+{ "q": "A Câmara pode:", "o": ["Executar obras", "Legislar", "Julgar crimes comuns", "Administrar saúde", "Cobrar impostos"], "c": 1, "comentario": "Função legislativa e fiscalizadora." },
+
+{ "q": "O controle externo verifica:", "o": ["Legalidade", "Apenas despesas", "Apenas receitas", "Somente contratos", "Nada"], "c": 0, "comentario": "Verifica legalidade e legitimidade." },
+
+{ "q": "O Tribunal de Contas auxilia:", "o": ["Prefeito", "Câmara", "Judiciário", "População", "Secretarias"], "c": 1, "comentario": "Auxilia o Legislativo no controle externo." },
+
+{ "q": "A administração pública deve obedecer:", "o": ["Princípios", "Interesses pessoais", "Vontade política", "Decisões isoladas", "Sem regras"], "c": 0, "comentario": "Baseada nos princípios constitucionais." },
+
+{ "q": "A legalidade significa:", "o": ["Fazer o que quiser", "Agir conforme a lei", "Ignorar regras", "Criar normas livremente", "Atuar sem controle"], "c": 1, "comentario": "Administração só atua conforme a lei." },
+
+{ "q": "A moralidade exige:", "o": ["Legalidade apenas", "Conduta ética", "Execução rápida", "Planejamento", "Controle"], "c": 1, "comentario": "Conduta ética na gestão pública." },
+
+{ "q": "A impessoalidade significa:", "o": ["Benefício pessoal", "Neutralidade", "Controle", "Hierarquia", "Poder"], "c": 1, "comentario": "Sem favorecimento individual." },
+
+{ "q": "A eficiência busca:", "o": ["Desperdício", "Resultados", "Controle", "Hierarquia", "Formalidade"], "c": 1, "comentario": "Busca melhor desempenho." },
+
+{ "q": "A publicidade garante:", "o": ["Sigilo", "Transparência", "Controle interno", "Hierarquia", "Planejamento"], "c": 1, "comentario": "Permite acesso às informações." },
+
+{ "q": "O poder legislativo municipal:", "o": ["Julga crimes", "Cria leis", "Executa orçamento", "Administra recursos", "Fiscaliza população"], "c": 1, "comentario": "Função principal: legislar." },
+
+{ "q": "O executivo municipal:", "o": ["Cria leis", "Executa leis", "Julga leis", "Revoga leis", "Suspende leis"], "c": 1, "comentario": "Responsável pela execução." },
+
+{ "q": "A lei orgânica é equivalente a:", "o": ["Constituição municipal", "Código penal", "Regimento", "Decreto", "Portaria"], "c": 0, "comentario": "É a norma máxima do município." },
+
+{ "q": "O cidadão pode participar por meio de:", "o": ["Controle social", "Execução direta", "Julgar leis", "Criar decretos", "Aplicar sanções"], "c": 0, "comentario": "Participação popular na gestão pública." }
+
+],
+"Módulo 6: Lógica e Info": [
+
+{ "q": "Se todo servidor é responsável e alguns responsáveis são gestores, então:", "o": ["Todo gestor é servidor", "Algum gestor é servidor", "Pode existir servidor responsável", "Todo responsável é gestor", "Nenhum gestor é responsável"], "c": 2, "comentario": "Da primeira premissa conclui-se que todo servidor pertence ao conjunto dos responsáveis. As demais relações não podem ser afirmadas com certeza." },
+
+{ "q": "A negação da frase 'Todos os relatórios foram entregues' é:", "o": ["Nenhum relatório foi entregue", "Alguns relatórios não foram entregues", "Todos os relatórios não foram entregues", "Somente um relatório foi entregue", "Poucos relatórios foram entregues"], "c": 1, "comentario": "A negação correta de uma proposição universal afirmativa é uma particular negativa: existe ao menos um caso em que a afirmação falha." },
+
+{ "q": "Considere a proposição: 'Se há quorum, então a sessão começa'. Sabendo que a sessão não começou, conclui-se que:", "o": ["Há quorum", "Pode haver quorum", "Não há quorum", "A sessão foi encerrada", "O presidente faltou"], "c": 2, "comentario": "Pela contraposição lógica, se a consequência não ocorreu, a condição suficiente também não ocorreu." },
+
+{ "q": "A proposição 'A Câmara aprovou o projeto e o prefeito sancionou a lei' é uma proposição:", "o": ["Condicional", "Disjuntiva", "Conjuntiva", "Bicondicional", "Negativa"], "c": 2, "comentario": "O conectivo 'e' caracteriza conjunção lógica." },
+
+{ "q": "A negação de 'João é analista ou Maria é técnica' é:", "o": ["João não é analista ou Maria não é técnica", "João não é analista e Maria não é técnica", "João é analista e Maria é técnica", "João não é analista então Maria não é técnica", "João é técnico e Maria é analista"], "c": 1, "comentario": "A negação da disjunção inclusiva resulta em uma conjunção das negações." },
+
+{ "q": "Se uma proposição é verdadeira e sua negação é falsa, então ela é uma proposição:", "o": ["Indeterminada", "Contraditória", "Tautológica", "Válida", "Contingente"], "c": 1, "comentario": "Proposição e sua negação possuem valores lógicos opostos, formando contradição." },
+
+{ "q": "Em uma sequência lógica 2, 4, 8, 16, 32, o próximo termo é:", "o": ["34", "48", "64", "56", "72"], "c": 2, "comentario": "A sequência dobra a cada passo." },
+
+{ "q": "Na sequência 3, 6, 12, 24, 48, o próximo número é:", "o": ["72", "84", "96", "88", "90"], "c": 2, "comentario": "Cada termo é o dobro do anterior." },
+
+{ "q": "Se hoje é terça-feira, daqui a 10 dias será:", "o": ["Quinta-feira", "Sexta-feira", "Sábado", "Domingo", "Segunda-feira"], "c": 1, "comentario": "Dez dias equivalem a uma semana e mais três dias. Terça + 3 = sexta-feira." },
+
+{ "q": "Se 5 servidores fazem um trabalho em 12 dias, mantendo a proporcionalidade, 10 servidores fariam o mesmo trabalho em:", "o": ["10 dias", "8 dias", "6 dias", "4 dias", "12 dias"], "c": 2, "comentario": "Trata-se de grandezas inversamente proporcionais: dobrando o número de servidores, reduz-se o tempo à metade." },
+
+{ "q": "A proposição 'Se estudo, então passo' só é falsa quando:", "o": ["Estudo e passo", "Não estudo e passo", "Não estudo e não passo", "Estudo e não passo", "Passo sem estudar"], "c": 3, "comentario": "Na condicional, a única situação falsa é antecedente verdadeiro com consequente falso." },
+
+{ "q": "Qual alternativa apresenta uma proposição lógica?", "o": ["Feche a porta", "Que horas são?", "O orçamento foi aprovado", "Tomara que chova", "Assine aqui"], "c": 2, "comentario": "Proposição lógica é uma frase declarativa que pode ser julgada verdadeira ou falsa." },
+
+{ "q": "A tabela-verdade da conjunção será verdadeira quando:", "o": ["Uma das proposições for verdadeira", "Ambas as proposições forem verdadeiras", "Ambas forem falsas", "A primeira for falsa", "A segunda for verdadeira"], "c": 1, "comentario": "Na conjunção, o resultado só é verdadeiro quando as duas proposições são verdadeiras." },
+
+{ "q": "Na disjunção inclusiva, a proposição será falsa quando:", "o": ["Ambas forem verdadeiras", "A primeira for verdadeira", "A segunda for verdadeira", "Ambas forem falsas", "Uma delas for verdadeira"], "c": 3, "comentario": "Na disjunção 'ou', basta uma ser verdadeira. Só será falsa se ambas forem falsas." },
+
+{ "q": "Um argumento é válido quando:", "o": ["A conclusão é bonita", "As premissas são longas", "A conclusão decorre logicamente das premissas", "As frases são afirmativas", "Há conectivos em todas as sentenças"], "c": 2, "comentario": "Validade depende da estrutura lógica entre premissas e conclusão." },
+
+{ "q": "No Windows, a combinação Ctrl + C serve para:", "o": ["Colar", "Recortar", "Copiar", "Salvar", "Fechar"], "c": 2, "comentario": "Ctrl + C é o atalho clássico de copiar." },
+
+{ "q": "No Windows, a combinação Ctrl + V serve para:", "o": ["Salvar", "Colar", "Copiar", "Desfazer", "Selecionar tudo"], "c": 1, "comentario": "Ctrl + V cola o conteúdo previamente copiado ou recortado." },
+
+{ "q": "No Windows, a combinação Ctrl + X serve para:", "o": ["Recortar", "Excluir definitivamente", "Copiar", "Fechar", "Abrir"], "c": 0, "comentario": "Ctrl + X recorta o conteúdo selecionado." },
+
+{ "q": "A tecla usada para renomear arquivo no Windows Explorer é:", "o": ["F1", "F2", "F5", "F8", "F12"], "c": 1, "comentario": "F2 permite renomear arquivos e pastas no Windows." },
+
+{ "q": "A tecla de atalho para atualizar uma página no navegador é:", "o": ["F2", "F4", "F5", "F7", "F9"], "c": 2, "comentario": "F5 é amplamente usado para atualização de páginas e janelas." },
+
+{ "q": "No Microsoft Word, o alinhamento que deixa o texto ajustado às margens esquerda e direita é o:", "o": ["Centralizado", "À esquerda", "Justificado", "À direita", "Recuado"], "c": 2, "comentario": "O alinhamento justificado distribui o texto de forma uniforme entre as margens." },
+
+{ "q": "No Microsoft Excel, uma fórmula deve começar com:", "o": ["#", "@", "=", "&", "$"], "c": 2, "comentario": "No Excel, fórmulas são iniciadas pelo sinal de igual." },
+
+{ "q": "No Excel, a fórmula '=SOMA(A1:A5)' realiza:", "o": ["A média dos valores", "A soma dos valores de A1 até A5", "A contagem dos valores", "A maior célula do intervalo", "A multiplicação do intervalo"], "c": 1, "comentario": "A função SOMA adiciona os valores contidos no intervalo informado." },
+
+{ "q": "No Excel, a função usada para calcular média é:", "o": ["SOMA", "CONT.SE", "MÉDIA", "SE", "MÁXIMO"], "c": 2, "comentario": "A função MÉDIA calcula a média aritmética dos valores selecionados." },
+
+{ "q": "No navegador, um cookie é:", "o": ["Um vírus obrigatório", "Um arquivo temporário que pode armazenar preferências e informações de navegação", "Um programa de edição", "Uma proteção contra spam", "Um atalho do sistema"], "c": 1, "comentario": "Cookies armazenam dados como preferências, sessão e rastreamento de navegação." },
+
+{ "q": "Phishing é:", "o": ["Método legítimo de backup", "Tipo de cabo de rede", "Tentativa de fraude para obter dados do usuário", "Programa de planilhas", "Limpeza de disco"], "c": 2, "comentario": "Phishing busca enganar o usuário para roubo de senhas, dados bancários ou informações pessoais." },
+
+{ "q": "Um antivírus tem como função principal:", "o": ["Editar imagens", "Proteger o computador contra softwares maliciosos", "Aumentar a velocidade da internet", "Substituir o sistema operacional", "Montar planilhas"], "c": 1, "comentario": "Antivírus detecta, previne e remove ameaças digitais." },
+
+{ "q": "Backup é:", "o": ["Exclusão de arquivos", "Cópia de segurança de dados", "Compartilhamento em rede", "Formatação de disco", "Atualização do navegador"], "c": 1, "comentario": "Backup serve para preservar informações em caso de perda, falha ou ataque." },
+
+{ "q": "Em um e-mail, o campo 'CC' significa:", "o": ["Cópia oculta", "Cópia carbonada", "Conta cadastrada", "Correio corporativo", "Código de confirmação"], "c": 1, "comentario": "CC envia cópia visível da mensagem para outros destinatários." },
+
+{ "q": "Em um e-mail, o campo 'CCO' significa:", "o": ["Cópia cadastrada oculta", "Correio com observação", "Cópia carbonada oculta", "Código de confirmação online", "Caixa de correio oficial"], "c": 2, "comentario": "CCO envia cópia oculta, sem exibir os destinatários aos demais." },
+
+{ "q": "URL é:", "o": ["Programa de segurança", "Endereço de um recurso na internet", "Tipo de antivírus", "Editor de texto", "Conta de e-mail"], "c": 1, "comentario": "A URL identifica o endereço de páginas, arquivos ou serviços na web." },
+
+{ "q": "HTTP e HTTPS são:", "o": ["Modelos de teclado", "Protocolos de transferência na web", "Tipos de impressora", "Sistemas operacionais", "Programas de planilha"], "c": 1, "comentario": "São protocolos usados para comunicação entre navegador e servidor; o HTTPS adiciona camada de segurança." },
+
+{ "q": "O dispositivo responsável por interligar redes e direcionar pacotes é o:", "o": ["Monitor", "Roteador", "Teclado", "Scanner", "Pendrive"], "c": 1, "comentario": "O roteador encaminha dados entre redes distintas." },
+
+{ "q": "A memória RAM é:", "o": ["Armazenamento permanente", "Memória volátil usada durante a execução de programas", "Disco rígido externo", "Memória só de leitura", "Tipo de processador"], "c": 1, "comentario": "A RAM guarda dados temporariamente enquanto o sistema está em uso." },
+
+{ "q": "Um arquivo com extensão '.pdf' é normalmente associado a:", "o": ["Planilha editável", "Documento em formato portátil", "Arquivo executável", "Banco de dados", "Imagem vetorial exclusiva"], "c": 1, "comentario": "PDF significa Portable Document Format, usado para documentos com layout preservado." },
+
+{ "q": "No Word, a combinação Ctrl + B, em configuração comum em português, aplica:", "o": ["Sublinhado", "Negrito", "Itálico", "Salvar", "Localizar"], "c": 1, "comentario": "Em muitas configurações do Word em português, Ctrl + B aplica negrito." },
+
+{ "q": "Qual alternativa representa uma boa prática de segurança digital?", "o": ["Usar a mesma senha em todos os serviços", "Compartilhar senha por mensagem aberta", "Criar senhas fortes e diferentes para cada serviço", "Anotar senhas em local público", "Desativar atualizações de segurança"], "c": 2, "comentario": "Senhas fortes e exclusivas reduzem o risco de invasões em cadeia." },
+
+{ "q": "Na lógica proposicional, a bicondicional 'p se e somente se q' será verdadeira quando:", "o": ["p e q tiverem valores lógicos diferentes", "p for verdadeira e q falsa", "p e q tiverem o mesmo valor lógico", "q for sempre verdadeira", "p for sempre falsa"], "c": 2, "comentario": "A bicondicional é verdadeira quando ambas as proposições são simultaneamente verdadeiras ou simultaneamente falsas." },
+
+{ "q": "Se nenhum analista é desatento e Carlos é analista, então:", "o": ["Carlos é desatento", "Carlos pode ser desatento", "Carlos não é desatento", "Nenhum analista existe", "Carlos é gestor"], "c": 2, "comentario": "Aplicando a regra do conjunto, se nenhum analista pertence ao grupo dos desatentos e Carlos é analista, ele não pode ser desatento." },
+
+{ "q": "Uma planilha eletrônica é usada principalmente para:", "o": ["Editar vídeos", "Organizar dados, realizar cálculos e gerar gráficos", "Criar sistema operacional", "Montar rede física", "Compactar arquivos"], "c": 1, "comentario": "Planilhas são ferramentas voltadas à organização tabular de dados, cálculos e análises." }
+
+]
+    };
+
+    let moduloAtual = "";
+    let questoesAtual = [];
+    let indiceQuestao = 0;
+    let acertos = 0;
+
+    const screenStart = document.getElementById("screen-start");
+    const screenQuiz = document.getElementById("screen-quiz");
+    const screenResult = document.getElementById("screen-result");
+    const materiaTitulo = document.getElementById("materia-titulo");
+    const contadorQuestao = document.getElementById("contador-questao");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const commentBox = document.getElementById("comment-box");
+    const commentText = document.getElementById("comment-text");
+    const btnNext = document.getElementById("btn-next");
+    const scoreDisplay = document.getElementById("score-display");
+
+    const audioBg = document.getElementById("audio-bg");
+    const audioCorrect = document.getElementById("audio-correct");
+    const audioWrong = document.getElementById("audio-wrong");
+
+    function trocarTela(telaAtiva) {
+        screenStart.classList.remove("active");
+        screenQuiz.classList.remove("active");
+        screenResult.classList.remove("active");
+        telaAtiva.classList.add("active");
+    }
+
+    function iniciarQuiz(modulo) {
+        moduloAtual = modulo;
+        questoesAtual = bancoLocal[modulo];
+        indiceQuestao = 0;
+        acertos = 0;
+
+        materiaTitulo.textContent = moduloAtual;
+        trocarTela(screenQuiz);
+        mostrarQuestao();
+
+        if (audioBg) {
+            audioBg.volume = 0.15;
+            audioBg.play().catch(() => {});
+        }
+    }
+
+    function mostrarQuestao() {
+        const questao = questoesAtual[indiceQuestao];
+
+        contadorQuestao.textContent = `${indiceQuestao + 1}/${questoesAtual.length}`;
+        questionText.textContent = questao.q;
+        optionsContainer.innerHTML = "";
+        commentBox.style.display = "none";
+        btnNext.style.display = "none";
+
+        questao.o.forEach((opcao, index) => {
+            const botao = document.createElement("button");
+            botao.className = "btn option-btn";
+            botao.innerHTML = `<strong>${String.fromCharCode(65 + index)})</strong> ${opcao}`;
+            botao.onclick = () => responder(index, botao);
+            optionsContainer.appendChild(botao);
+        });
+    }
+
+    function responder(indiceSelecionado, botaoClicado) {
+        const questao = questoesAtual[indiceQuestao];
+        const botoes = optionsContainer.querySelectorAll("button");
+
+        botoes.forEach((btn, i) => {
+            btn.disabled = true;
+
+            if (i === questao.c) {
+                btn.classList.add("correct");
+            }
+
+            if (i === indiceSelecionado && i !== questao.c) {
+                btn.classList.add("wrong");
+            }
+        });
+
+        if (indiceSelecionado === questao.c) {
+            acertos++;
+            if (audioCorrect) {
+                audioCorrect.currentTime = 0;
+                audioCorrect.play().catch(() => {});
+            }
+        } else {
+            if (audioWrong) {
+                audioWrong.currentTime = 0;
+                audioWrong.play().catch(() => {});
+            }
+        }
+
+        commentText.textContent = questao.comentario;
+        commentBox.style.display = "block";
+        btnNext.style.display = "block";
+    }
+
+    function proximaQuestao() {
+        indiceQuestao++;
+
+        if (indiceQuestao < questoesAtual.length) {
+            mostrarQuestao();
+        } else {
+            finalizarModulo();
+        }
+    }
+
+    function finalizarModulo() {
+        scoreDisplay.textContent = `${acertos}/${questoesAtual.length}`;
+        trocarTela(screenResult);
+    }
+
+    function voltarInicio() {
+        if (audioBg) {
+            audioBg.pause();
+            audioBg.currentTime = 0;
+        }
+
+        trocarTela(screenStart);
+        moduloAtual = "";
+        questoesAtual = [];
+        indiceQuestao = 0;
+        acertos = 0;
+    }
+</script>
+</body>
+</html>
